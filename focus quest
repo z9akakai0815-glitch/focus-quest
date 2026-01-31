@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Focus Quest Ultimate</title>
+<style>
+body { font-family: sans-serif; text-align: center; background: #0d0d0d; color: white; }
+button { padding: 10px 20px; font-size: 16px; margin: 8px; }
+.bar { height: 20px; background: #400; margin: 5px auto; width: 300px; }
+.fill { height: 100%; background: lime; width: 100%; }
+input { padding: 5px; margin: 5px; }
+</style>
+</head>
+<body>
+
+<h1>🏰 Focus Quest Ultimate 🏰</h1>
+<h2 id="floorText">地下1階</h2>
+
+<h3>👾 敵モンスター</h3>
+<div class="bar"><div id="enemyHP" class="fill"></div></div>
+
+<h3>🧠 集中ゲージ</h3>
+<div class="bar"><div id="focusBar" class="fill" style="width:0%; background: cyan;"></div></div>
+
+<p id="status">集中してダンジョンを進め！</p>
+<p id="skillNotice" style="color: gold;"></p>
+
+<button onclick="startFocus()">集中スタート</button>
+<button onclick="attack()">通常攻撃</button>
+
+<hr>
+
+<h3>📚 課題スキル</h3>
+<input id="subject" placeholder="科目名 (英語/数学/理科)">
+<button onclick="useSkill()">スキル問題出題</button>
+
+<p id="quiz"></p>
+<input id="answer" placeholder="答え">
+<button onclick="checkAnswer()">回答</button>
+
+<script>
+let focus = 0;
+let floor = 1;
+let enemyMaxHP = 100;
+let enemyHP = enemyMaxHP;
+let timer;
+let currentAnswer = "";
+let skillReady = false;
+
+// 敵更新
+function updateEnemy() {
+    enemyMaxHP = 100 + (floor - 1) * 30;
+    enemyHP = enemyMaxHP;
+    document.getElementById("enemyHP").style.width = "100%";
+    document.getElementById("floorText").innerText = "地下" + floor + "階";
+}
+
+// 集中開始
+function startFocus() {
+    focus = 0;
+    document.getElementById("status").innerText = "集中中…";
+    timer = setInterval(() => {
+        focus += 10;
+        document.getElementById("focusBar").style.width = focus + "%";
+        if (focus >= 100) {
+            clearInterval(timer);
+            document.getElementById("status").innerText = "集中成功！攻撃可能！";
+        }
+    }, 1000); // 本番は60000
+}
+
+// 通常攻撃
+function attack() {
+    if (focus < 100) {
+        document.getElementById("status").innerText = "集中が足りない！";
+        return;
+    }
+    let damage = 20 + floor * 5;
+    enemyHP -= damage;
+    focus = 0;
+    document.getElementById("focusBar").style.width = "0%";
+    updateHP(damage);
+}
+
+// HP表示更新
+function updateHP(damage) {
+    let hpPercent = (enemyHP / enemyMaxHP) * 100;
+    document.getElementById("enemyHP").style.width = hpPercent + "%";
+
+    if (enemyHP <= 0) {
+        floor++;
+        document.getElementById("status").innerText = "敵撃破！次の階へ！";
+        updateEnemy();
+    } else {
+        document.getElementById("status").innerText = "ダメージ " + damage;
+    }
+}
+
+// スキル問題出題
+function useSkill() {
+    let subject = document.getElementById("subject").value;
+    let quiz = document.getElementById("quiz");
+
+    if (subject.includes("英語")) {
+        quiz.innerText = "Q: apple の意味は？";
+        currentAnswer = "りんご";
+    }
+    else if (subject.includes("数学")) {
+        quiz.innerText = "Q: 8 × 7 = ?";
+        currentAnswer = "56";
+    }
+    else if (subject.includes("理科")) {
+        quiz.innerText = "Q: 水の化学式は？";
+        currentAnswer = "h2o";
+    }
+    else {
+        quiz.innerText = "科目がわからない！";
+        currentAnswer = "";
+    }
+}
+
+// ランダムスキルタイマー
+function startRandomSkillTimer() {
+    let randomTime = Math.floor(Math.random() * 10) + 1;
+    setTimeout(() => {
+        skillReady = true;
+        document.getElementById("skillNotice").innerText = "🌟スキルチャンス発生！今なら超火力！";
+    }, randomTime * 1000); // 本番は *60000
+}
+
+// スキル回答チェック
+function checkAnswer() {
+    let ans = document.getElementById("answer").value.toLowerCase();
+
+    if (ans == currentAnswer && currentAnswer !== "") {
+        let damage;
+
+        if (skillReady) {
+            damage = 80 + floor * 15;
+            document.getElementById("status").innerText = "🌟ランダムスキル炸裂！！";
+            skillReady = false;
+            document.getElementById("skillNotice").innerText = "";
+            startRandomSkillTimer();
+        } else {
+            damage = 40 + floor * 10;
+            document.getElementById("status").innerText = "✨スキル成功！";
+        }
+
+        enemyHP -= damage;
+        updateHP(damage);
+
+    } else {
+        document.getElementById("status").innerText = "スキル失敗…";
+    }
+}
+
+updateEnemy();
+startRandomSkillTimer();
+</script>
+
+</body>
+</html>
